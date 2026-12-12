@@ -46,18 +46,21 @@ public final class TelegramSessionManager: ObservableObject {
     }
 
     public func submitPhoneNumber(_ phone: String) async {
+        let manager = self.manager
         await perform {
             try await manager.submitPhoneNumber(phone)
         }
     }
 
     public func submitCode(_ code: String) async {
+        let manager = self.manager
         await perform {
             try await manager.submitCode(code)
         }
     }
 
     public func submitPassword(_ password: String) async {
+        let manager = self.manager
         await perform {
             try await manager.submitPassword(password)
         }
