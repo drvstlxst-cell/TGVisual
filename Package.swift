@@ -15,8 +15,12 @@ let tdlibReady = FileManager.default.fileExists(
 let telegramSwiftSettings: [SwiftSetting] = tdlibReady
     ? [
         .define("TDLIB_AVAILABLE"),
-        .headerSearchPath("Telegram/CTDLib"),
-        .headerSearchPath("Vendor/tdlib/include")
+        // SwiftSetting has no headerSearchPath API on all supported toolchains.
+        // These flags are only emitted after the reviewed TDLib XCFramework exists.
+        .unsafeFlags([
+            "-I", packageRoot.appendingPathComponent("Telegram/CTDLib").path,
+            "-Xcc", "-I", packageRoot.appendingPathComponent("Vendor/tdlib/include").path
+        ])
       ]
     : []
 
