@@ -61,7 +61,7 @@ public actor TelegramUserRepository {
 
     public func contacts() async throws -> [TelegramUser] {
         let response = try await rpc.request("getContacts", [:])
-        let ids = response["user_ids"]?.arrayValue?.compactMap(\.int64Value) ?? []
+        let ids = response["user_ids"]?.arrayValue?.compactMap { $0.int64Value } ?? []
         var users: [TelegramUser] = []
         for id in ids {
             if let user = try? await user(id: id) {

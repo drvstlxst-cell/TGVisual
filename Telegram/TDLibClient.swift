@@ -12,8 +12,8 @@ import CTDLib
 /// linked, every network method throws `AppError.unavailable`; it never fabricates a
 /// Telegram response or a successful login.
 public actor TDLibClient {
-    public nonisolated let updates: AsyncStream<TDLibUpdate>
-    private let updateContinuation: AsyncStream<TDLibUpdate>.Continuation
+    public nonisolated let updates: AsyncStream<TelegramUpdate>
+    private let updateContinuation: AsyncStream<TelegramUpdate>.Continuation
 
     #if TDLIB_AVAILABLE && canImport(CTDLib)
     private var clientID: Int32 = 0
@@ -23,7 +23,7 @@ public actor TDLibClient {
     #endif
 
     public init() {
-        let pair = AsyncStream<TDLibUpdate>.makeStream(bufferingPolicy: .bufferingNewest(512))
+        let pair = AsyncStream<TelegramUpdate>.makeStream(bufferingPolicy: .bufferingNewest(512))
         self.updates = pair.stream
         self.updateContinuation = pair.continuation
     }

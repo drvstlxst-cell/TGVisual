@@ -19,7 +19,7 @@ public actor TelegramChatRepository {
             // 404 means "the list is already fully loaded" for loadChats.
         }
         let response = try await rpc.request("getChats", ["chat_list": list, "limit": .int(min(max(limit, 1), 500))])
-        let ids = response["chat_ids"]?.arrayValue?.compactMap(\.int64Value) ?? []
+        let ids = response["chat_ids"]?.arrayValue?.compactMap { $0.int64Value } ?? []
         let chats = try await fetch(ids: ids)
         for chat in chats {
             cache[chat.id] = chat
@@ -43,7 +43,7 @@ public actor TelegramChatRepository {
             "type_filter": .null,
             "limit": .int(min(max(limit, 1), 100))
         ])
-        let ids = response["chat_ids"]?.arrayValue?.compactMap(\.int64Value) ?? []
+        let ids = response["chat_ids"]?.arrayValue?.compactMap { $0.int64Value } ?? []
         let chats = try await fetch(ids: ids)
         for chat in chats { cache[chat.id] = chat }
         return chats

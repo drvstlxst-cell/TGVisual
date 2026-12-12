@@ -13,6 +13,10 @@ public enum TDLibValue: Sendable, Equatable {
     case array([TDLibValue])
     case object([String: TDLibValue])
 
+    public static func int(_ value: Int) -> TDLibValue {
+        .integer(Int64(value))
+    }
+
     public static func from(_ any: Any) -> TDLibValue {
         switch any {
         case is NSNull:
