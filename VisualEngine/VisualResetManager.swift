@@ -43,7 +43,7 @@ public actor VisualResetManager {
     public func resetArchive() async throws {
         let accountID = await visualRepository.accountID
         try archiveRepository.deleteAll(accountID: accountID)
-        try settings.set(archiveSettings: ArchiveSettings())
+        try settings.setArchiveSettings(ArchiveSettings())
     }
 
     /// Clears every locally-created visual object, demo object, archived message,
