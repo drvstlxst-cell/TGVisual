@@ -19,7 +19,7 @@ final class VisualHistoryViewModel: ObservableObject {
     }
 
     func load() async {
-        let history = container.visualDataManager.history
+        let history = await container.visualDataManager.history
         entries = (try? await history.entries(limit: 30)) ?? []
         canUndo = await history.canUndo
         canRedo = await history.canRedo

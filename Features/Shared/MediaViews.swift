@@ -4,6 +4,7 @@ import SwiftUI
 import UIKit
 import TGVisualCore
 import TGVisualData
+import TGVisualTelegram
 
 struct TelegramPhotoView: View {
     let fileID: Int32?

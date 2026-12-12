@@ -98,10 +98,12 @@ struct AuthorizationView: View {
         switch session.authorizationStep {
         case .phoneNumber:
             "Use the international format. TG VISUAL sends the number directly to Telegram through TDLib."
-        case .code(let info):
-            info.phoneNumber.isEmpty
-                ? "Enter the code Telegram sent to your account."
-                : "Enter the code Telegram sent to \(TelegramAuthorization.redactedPhone(info.phoneNumber))."
+        case .code:
+            if case .waitCode(let info) = session.state, !info.phoneNumber.isEmpty {
+                "Enter the code Telegram sent to \(TelegramAuthorization.redactedPhone(info.phoneNumber))."
+            } else {
+                "Enter the code Telegram sent to your account."
+            }
         case .password:
             "Your account has a cloud password. It is handled in memory and never stored by TG VISUAL."
         case .registrationUnsupported:
@@ -149,7 +151,7 @@ struct AuthorizationView: View {
                 }
                 .disabled(phone.filter(\.isNumber).count < 7)
             }
-        case .code(let info):
+        case .code:
             VStack(spacing: TGSpace.sm) {
                 fieldLabel("Verification code")
                 TextField("12345", text: $code)
@@ -157,7 +159,7 @@ struct AuthorizationView: View {
                     .textContentType(.oneTimeCode)
                     .focused($focusedField, equals: .code)
                     .modifier(TGFieldChrome())
-                if info.isViaApp {
+                if case .waitCode(let info) = session.state, info.isViaApp {
                     Text("Telegram may show this code inside the official app or send it by SMS.")
                         .font(.caption)
                         .foregroundStyle(themeManager.theme.textSecondary)
