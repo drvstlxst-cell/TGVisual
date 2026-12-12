@@ -1,0 +1,8 @@
+#include? "Local.xcconfig"
+
+// Never commit real values in this file. Copy Local.xcconfig.example to
+// Local.xcconfig on your machine, then fill in your own Telegram application
+// credentials from https://my.telegram.org/apps.
+TGVISUAL_API_ID =
+TGVISUAL_API_HASH =
+TGVisualDisplayName = TG VISUAL

@@ -1,0 +1,29 @@
+{
+  "id": "dark-purple",
+  "name": "Fixture Theme",
+  "appearance": "dark",
+  "colors": {
+    "background": "#090711",
+    "secondaryBackground": "#120D1F",
+    "card": "#1A1329",
+    "accent": "#B794FF",
+    "textPrimary": "#F7F3FF",
+    "textSecondary": "#A79CB9",
+    "messageIncoming": "#1E1730",
+    "messageOutgoing": "#4A2C82",
+    "button": "#8E6AE8",
+    "buttonText": "#FFFFFF",
+    "border": "#2D2342",
+    "danger": "#FF6B7A",
+    "success": "#5FD9A6",
+    "warning": "#FFC46B",
+    "overlay": "#000000CC"
+  },
+  "cornerRadius": 20,
+  "fontScale": 1,
+  "surfaceOpacity": 0.92,
+  "animationsEnabled": true,
+  "isBuiltIn": false,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z"
+}

@@ -1,0 +1,27 @@
+{
+  "@type": "chat",
+  "id": 424242,
+  "title": "Test Chat",
+  "type": { "@type": "chatTypePrivate", "user_id": 777 },
+  "unread_count": 3,
+  "has_protected_content": false,
+  "notification_settings": { "mute_for": 0 },
+  "positions": [
+    { "list": { "@type": "chatListMain" }, "order": 100, "is_pinned": true },
+    { "list": { "@type": "chatListArchive" }, "order": 0, "is_pinned": false }
+  ],
+  "last_message": {
+    "@type": "message",
+    "id": 9001,
+    "chat_id": 424242,
+    "date": 1700000000,
+    "is_outgoing": false,
+    "sender_id": { "@type": "messageSenderUser", "user_id": 777 },
+    "can_be_saved": true,
+    "has_protected_content": false,
+    "content": {
+      "@type": "messageText",
+      "text": { "@type": "formattedText", "text": "Hello from a fixture" }
+    }
+  }
+}

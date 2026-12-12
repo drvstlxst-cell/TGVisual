@@ -1,0 +1,14 @@
+{
+  "@type": "updateNewMessage",
+  "message": {
+    "@type": "message",
+    "id": 9003,
+    "chat_id": 424242,
+    "date": 1700000200,
+    "is_outgoing": false,
+    "sender_id": { "@type": "messageSenderUser", "user_id": 777 },
+    "can_be_saved": false,
+    "has_protected_content": true,
+    "content": { "@type": "messageText", "text": { "@type": "formattedText", "text": "protected" } }
+  }
+}

@@ -1,0 +1,44 @@
+# macOS / Xcode
+.DS_Store
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# Local configuration and signing secrets
+Config/Local.xcconfig
+*.mobileprovision
+*.p12
+*.cer
+*.key
+*.pem
+ExportOptions.plist
+Signing/
+fastlane/report.xml
+fastlane/screenshots/**/*.png
+
+# TDLib sources and build products (reproducible via Scripts/build_tdlib.sh)
+Vendor/td/
+Vendor/tdlib/
+Vendor/openssl/
+.venv/
+!Vendor/.gitkeep
+
+# Generated build logs and reports
+BuildLogs/
+*.log
+*.report.json
+
+# Runtime data
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.tgvbackup
+
+# Python
+__pycache__/
+*.pyc

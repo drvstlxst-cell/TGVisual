@@ -1,0 +1,11 @@
+"app.name" = "TG VISUAL";
+"app.tagline" = "Your Telegram. Your visual layer.";
+"nav.chats" = "Chats";
+"nav.contacts" = "Contacts";
+"nav.gifts" = "Gifts";
+"nav.profile" = "Profile";
+"nav.settings" = "Settings";
+"demo.badge" = "DEMO";
+"demo.notice" = "This object is a local demonstration. It is not a real Telegram gift, balance, Premium subscription, level, badge, or payment.";
+"local.notice" = "Stored only on this device. Telegram was not modified.";
+"archive.notice" = "Only messages you explicitly archive and that Telegram permits to be saved are stored locally.";

@@ -1,0 +1,8 @@
+// Copy this file to Config/Local.xcconfig on your Mac. Do not commit the copy.
+//
+// Create your own Telegram application at https://my.telegram.org/apps.
+// API credentials identify the application, not a user account. Never place a
+// user's phone number, login code, two-step password, or TDLib session in this file.
+//
+// TGVISUAL_API_ID = 12345678
+// TGVISUAL_API_HASH = 0123456789abcdef0123456789abcdef

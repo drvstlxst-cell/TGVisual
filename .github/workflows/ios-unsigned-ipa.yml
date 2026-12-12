@@ -1,0 +1,75 @@
+name: Build unsigned IPA
+
+# This workflow runs on a GitHub-hosted macOS runner because Xcode cannot run on
+# Windows. It produces an UNSIGNED .ipa for local re-signing (Sideloadly/AltStore)
+# or for a jailbroken test device. It cannot install on a stock iPhone as-is.
+#
+# The default build has TDLib disabled: it runs the local studio and Demo Studio,
+# but not Telegram authorization. Building TDLib is a separate long-running step.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build Release app without signing
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/DerivedData"
+          xcodebuild \
+            -project TGVisual.xcodeproj \
+            -scheme TGVisual \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Package Payload into an unsigned IPA
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/TGVisual.app"
+          if [[ ! -d "$APP" ]]; then
+            echo "ERROR: TGVisual.app was not produced."
+            find "$RUNNER_TEMP/DerivedData/Build/Products" -maxdepth 3 -type d || true
+            exit 1
+          fi
+          rm -rf "$RUNNER_TEMP/ipa"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/TGVisual.app"
+          cd "$RUNNER_TEMP/ipa"
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/TGVisual-unsigned.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/TGVisual-unsigned.ipa"
+
+      - name: Upload IPA artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TGVisual-unsigned-ipa
+          path: TGVisual-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TGVisual-build-log
+          path: ${{ runner.temp }}/build.log
+          if-no-files-found: warn

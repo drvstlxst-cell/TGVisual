@@ -1,0 +1,32 @@
+#include "Base.xcconfig"
+
+// TG VISUAL — optional TDLib integration.
+//
+// Default: TDLIB_ENABLED = 0. The app builds and runs in local mode, but Telegram
+// authorization throws an explicit "TDLib is not linked" error.
+//
+// To enable a real Telegram session:
+//   1. Run Scripts/build_tdlib.sh on macOS with Xcode, CMake, gperf and coreutils.
+//   2. Add Vendor/tdlib/libtdjson.xcframework to the TGVisual target's
+//      "Frameworks, Libraries, and Embedded Content" and set it to Embed & Sign.
+//   3. Set TDLIB_ENABLED = 1 below.
+//   4. Clean the build folder and rebuild.
+
+TDLIB_ENABLED = 0
+
+// The indirection keeps all TDLib-specific flags out of the default build.
+TDLIB_SWIFT_CONDITION = $(TDLIB_SWIFT_CONDITION_$(TDLIB_ENABLED))
+TDLIB_SWIFT_CONDITION_0 =
+TDLIB_SWIFT_CONDITION_1 = TDLIB_AVAILABLE
+
+TDLIB_LDFLAGS = $(TDLIB_LDFLAGS_$(TDLIB_ENABLED))
+TDLIB_LDFLAGS_0 =
+TDLIB_LDFLAGS_1 = -L$(SRCROOT)/Vendor/tdlib -ltdjson
+
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(TDLIB_SWIFT_CONDITION)
+OTHER_LDFLAGS = $(inherited) $(TDLIB_LDFLAGS)
+
+SWIFT_INCLUDE_PATHS = $(inherited) $(SRCROOT)/Telegram/CTDLib
+HEADER_SEARCH_PATHS = $(inherited) $(SRCROOT)/Vendor/tdlib/include
+LIBRARY_SEARCH_PATHS = $(inherited) $(SRCROOT)/Vendor/tdlib
+FRAMEWORK_SEARCH_PATHS = $(inherited) $(SRCROOT)/Vendor/tdlib
