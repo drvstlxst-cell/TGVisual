@@ -58,7 +58,7 @@ public actor ThemeRepository: ThemeStore {
     }
 
     public func exportThemes() async throws -> [AppTheme] {
-        try allStoredThemes()
+        try await allStoredThemes()
     }
 
     public func importThemes(_ themes: [AppTheme], overwrite: Bool = false) async throws {
