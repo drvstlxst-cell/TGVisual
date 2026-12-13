@@ -1,6 +1,5 @@
 import SwiftUI
 import TGVisualCore
-import TGVisualData
 import TGVisualTelegram
 
 struct ChatsView: View {
@@ -25,17 +24,12 @@ struct ChatsView: View {
                         Task { await viewModel.refresh() }
                     }
                 }
-                if viewModel.isLoading && viewModel.chats.isEmpty && viewModel.demoChats.isEmpty {
+                if viewModel.isLoading && viewModel.chats.isEmpty {
                     TGLoadingState("Loading chats…")
-                } else if viewModel.visibleChats.isEmpty && viewModel.visibleDemoChats.isEmpty {
+                } else if viewModel.visibleChats.isEmpty {
                     emptyState
                 } else {
-                    if !viewModel.visibleChats.isEmpty {
-                        chatList
-                    }
-                    if !viewModel.visibleDemoChats.isEmpty {
-                        demoSection
-                    }
+                    chatList
                 }
             }
             .tgScreenPadding()
@@ -137,57 +131,6 @@ struct ChatsView: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(themeManager.theme.border.opacity(0.6), lineWidth: 1)
         )
-    }
-
-    private var demoSection: some View {
-        VStack(alignment: .leading, spacing: TGSpace.sm) {
-            HStack {
-                TGSectionHeader("Demo conversations", subtitle: "Local only · never sent to Telegram")
-                TGDemoBadge()
-            }
-            VStack(spacing: 0) {
-                ForEach(viewModel.visibleDemoChats) { chat in
-                    NavigationLink {
-                        DemoChatPreviewView(chat: chat, coordinator: coordinator)
-                    } label: {
-                        HStack(spacing: TGSpace.sm) {
-                            TGAvatar(
-                                initials: String(chat.participantName.prefix(2)),
-                                size: TGSize.avatarMedium,
-                                seed: chat.id.uuidString,
-                                showsDemoRing: true
-                            )
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack(spacing: 6) {
-                                    Text(chat.title)
-                                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                                        .foregroundStyle(themeManager.theme.textPrimary)
-                                    TGDemoBadge(compact: true)
-                                }
-                                Text(chat.participantUsername.isEmpty ? "Demonstration conversation" : chat.participantUsername)
-                                    .font(.system(size: 12, design: .rounded))
-                                    .foregroundStyle(themeManager.theme.textSecondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(themeManager.theme.textSecondary)
-                        }
-                        .padding(.horizontal, TGSpace.sm)
-                        .padding(.vertical, 11)
-                    }
-                    .buttonStyle(TGPressButtonStyle())
-                }
-            }
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(themeManager.theme.card)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(Color(hex: "#D64545").opacity(0.35), lineWidth: 1)
-            )
-        }
     }
 
     @ViewBuilder

@@ -1,7 +1,6 @@
 import Combine
 import Foundation
 import TGVisualCore
-import TGVisualData
 import TGVisualEngine
 import TGVisualTelegram
 
@@ -28,7 +27,6 @@ final class ChatListViewModel: ObservableObject {
     }
 
     @Published private(set) var chats: [TelegramChat] = []
-    @Published private(set) var demoChats: [DemoChat] = []
     @Published private(set) var isLoading = false
     @Published private(set) var errorMessage: String?
     @Published var searchText = ""
@@ -70,16 +68,6 @@ final class ChatListViewModel: ObservableObject {
         return values
     }
 
-    var visibleDemoChats: [DemoChat] {
-        let searched = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard filter == .all || filter == .unread else { return [] }
-        return demoChats.filter {
-            searched.isEmpty
-                || $0.title.localizedCaseInsensitiveContains(searched)
-                || $0.participantName.localizedCaseInsensitiveContains(searched)
-        }
-    }
-
     func loadIfNeeded() async {
         guard !didLoad else { return }
         didLoad = true
@@ -99,9 +87,6 @@ final class ChatListViewModel: ObservableObject {
             } catch {
                 errorMessage = TelegramErrorMapper.userMessage(for: error)
             }
-        }
-        if let demo = try? await container.visualDataManager.demoChats() {
-            demoChats = demo
         }
     }
 }

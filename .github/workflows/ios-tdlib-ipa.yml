@@ -1,0 +1,144 @@
+name: Build TDLib IPA
+
+# Real Telegram build: compiles the official TDLib source on a macOS runner, then
+# links it into the app. This is intentionally a manual, long-running workflow.
+# It produces an UNSIGNED IPA that must be re-signed with Sideloadly/AltStore or
+# signed by a real Apple Developer certificate before installing on a stock iPhone.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/ios-tdlib-ipa.yml"
+      - "Scripts/build_tdlib.sh"
+      - "Config/TDLib.xcconfig"
+      - "Telegram/CTDLib/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-tdlib:
+    runs-on: macos-15-intel
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install TDLib build prerequisites
+        run: |
+          brew install cmake gperf coreutils
+          xcodebuild -version
+          cmake --version
+          gperf --version
+
+      - name: Build TDLib for iOS device
+        run: |
+          set -o pipefail
+          TD_IOS_DEVICE_ONLY=1 TD_REF=v1.8.71 bash Scripts/build_tdlib.sh 2>&1 | tee "$RUNNER_TEMP/tdlib-build.log"
+
+      - name: Verify TDLib output
+        run: |
+          set -euo pipefail
+          ls -la Vendor/tdlib
+          find Vendor/tdlib/libtdjson.xcframework -maxdepth 3 -type f | sort
+          test -f Vendor/tdlib/include/td/telegram/td_json_client.h
+
+      - name: Upload TDLib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tdlib-1.8.71-ios-device
+          path: |
+            Vendor/tdlib/libtdjson.xcframework
+            Vendor/tdlib/include
+            Vendor/tdlib/VERSION
+            Vendor/tdlib/BUILD_INFO.txt
+          if-no-files-found: error
+
+      - name: Upload TDLib log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tdlib-build-log
+          path: ${{ runner.temp }}/tdlib-build.log
+          if-no-files-found: warn
+
+  build-ipa:
+    needs: build-tdlib
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download built TDLib
+        uses: actions/download-artifact@v4
+        with:
+          name: tdlib-1.8.71-ios-device
+          path: Vendor/tdlib
+
+      - name: Show TDLib and Xcode
+        run: |
+          xcodebuild -version
+          find Vendor/tdlib -maxdepth 3 -type f | head -n 20
+
+      - name: Build Telegram-enabled app
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/DerivedData"
+          set +e
+          xcodebuild \
+            -project TGVisual.xcodeproj \
+            -scheme TGVisual \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            TDLIB_ENABLED=1 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee "$RUNNER_TEMP/build-tdlib-app.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          if [[ $status -ne 0 ]]; then
+            echo "### xcodebuild failed with exit code $status" >> "$GITHUB_STEP_SUMMARY"
+            grep -E "error:|xcodebuild: error|The project|Unable to|does not contain|Could not resolve|No such" "$RUNNER_TEMP/build-tdlib-app.log" | tail -n 30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            tail -n 100 "$RUNNER_TEMP/build-tdlib-app.log" >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          fi
+
+      - name: Verify TDLib is embedded
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/TGVisual.app"
+          test -d "$APP"
+          test -f "$APP/Frameworks/libtdjson.dylib"
+          otool -L "$APP/TGVisual" | grep -E "tdjson|Frameworks" || true
+
+      - name: Package unsigned Telegram IPA
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos/TGVisual.app"
+          rm -rf "$RUNNER_TEMP/ipa"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/TGVisual.app"
+          cd "$RUNNER_TEMP/ipa"
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/TGVisual-TDLib-unsigned.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/TGVisual-TDLib-unsigned.ipa"
+
+      - name: Upload Telegram IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TGVisual-TDLib-unsigned-ipa
+          path: TGVisual-TDLib-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Upload app build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tdlib-app-build-log
+          path: ${{ runner.temp }}/build-tdlib-app.log
+          if-no-files-found: warn

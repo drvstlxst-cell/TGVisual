@@ -120,6 +120,7 @@
 				AA0000000000000000000028 /* Sources */,
 				AA0000000000000000000029 /* Frameworks */,
 				AA000000000000000000002A /* Resources */,
+				CC0000000000000000000080 /* Embed TDLib */,
 			);
 			buildRules = ();
 			dependencies = ();
@@ -262,6 +263,21 @@
 		AA0000000000000000000030 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		AA000000000000000000004B /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		CC0000000000000000000080 /* Embed TDLib */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = ();
+			name = "Embed TDLib";
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nif [ \"${TDLIB_ENABLED:-0}\" != \"1\" ]; then\n  exit 0\nfi\nSRC=\"${SRCROOT}/Vendor/tdlib/libtdjson.xcframework/ios-arm64/libtdjson.dylib\"\nif [ ! -f \"$SRC\" ]; then\n  echo \"error: TDLib dylib is missing at $SRC\"\n  exit 1\nfi\nDEST=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}\"\nmkdir -p \"$DEST\"\ncp -f \"$SRC\" \"$DEST/libtdjson.dylib\"\nif [ -n \"${EXPANDED_CODE_SIGN_IDENTITY:-}\" ] && [ \"${CODE_SIGNING_ALLOWED:-YES}\" != \"NO\" ]; then\n  /usr/bin/codesign --force --sign \"$EXPANDED_CODE_SIGN_IDENTITY\" --timestamp=none \"$DEST/libtdjson.dylib\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		AA0000000000000000000028 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };

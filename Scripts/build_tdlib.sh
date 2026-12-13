@@ -60,6 +60,12 @@ fi
 /usr/bin/sed -i '' 's/^platforms="macOS iOS watchOS tvOS visionOS"/platforms="iOS"/' "$TD_SRC/example/ios/build.sh"
 /usr/bin/sed -i '' 's/^platforms="macOS iOS watchOS tvOS visionOS"/platforms="iOS"/' "$TD_SRC/example/ios/build-openssl.sh"
 
+if [[ "${TD_IOS_DEVICE_ONLY:-0}" == "1" ]]; then
+  echo "Building iOS device slice only (IPA mode)."
+  /usr/bin/sed -i '' 's/simulators="0 1"/simulators="0"/g' "$TD_SRC/example/ios/build.sh"
+  /usr/bin/sed -i '' 's/simulators="0 1"/simulators="0"/g' "$TD_SRC/example/ios/build-openssl.sh"
+fi
+
 (
   cd "$TD_SRC/example/ios"
   ./build-openssl.sh
