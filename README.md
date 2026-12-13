@@ -9,18 +9,23 @@ model.
 
 > ## Build status — read this first
 >
-> This repository was authored in a **Windows** environment. It has **not** been
-> compiled with Xcode, linked against TDLib, run in a simulator, or signed. **No IPA
-> is included and no signed build has been verified.**
+> The project has been compiled by **GitHub Actions macOS runners**. The CI built
+> official TDLib v1.8.71 for iOS, linked it with `TDLIB_ENABLED=1`, verified that
+> `Frameworks/libtdjson.dylib` is embedded, and produced an **unsigned** IPA artifact:
 >
-> The source, Xcode project, schema, tests, scripts, and documentation are present.
+> - TDLib build: run **#9**, artifact `tdlib-1.8.71-ios-device` (10.9 MB)
+> - Telegram app build: run **#15**, artifact
+>   `TGVisual-Telegram-unsigned-ipa` (12.3 MB)
+> - Details: [`docs/REAL_TELEGRAM_BUILD.md`](docs/REAL_TELEGRAM_BUILD.md)
+>
+> It has **not** been installed or authorized on a real iPhone in this environment,
+> and it is **not signed**. Runtime Telegram authorization, chat loading, and message
+> delivery are therefore still unverified. Do not treat a successful compile as a
+> runtime test.
+>
 > TDLib is intentionally **not vendored** as an opaque binary; `Scripts/build_tdlib.sh`
-> builds the official `tdlib/td` v1.8.71 source on macOS. Until that step is done and
-> `TDLIB_ENABLED = 1` is set, the app runs in local mode and Telegram authorization
-> fails with an explicit "TDLib is not linked" error rather than a fake session.
->
-> On a Mac, run `./Scripts/validate_project.sh`, then open the project. Do not treat
-> the static validation report as a successful iOS build.
+> builds the official `tdlib/td` v1.8.71 source on macOS. The default Xcode build still
+> has TDLib disabled; CI sets `TDLIB_ENABLED=1` explicitly.
 
 ---
 
@@ -212,8 +217,9 @@ Implemented in source against documented TDLib methods:
 
 Not claimed as verified:
 
-- Compilation/linking of TDLib in this checkout.
-- Real login, real account data, real message delivery.
+- Real login, real account data, real message delivery, or session restore on a device.
+- Installation of the unsigned artifact after Sideloadly re-signing.
+- Real Telegram Gifts (the Gifts tab is still the local demonstration editor).
 - Voice/video calls (feature flag off; no fake call UI).
 - Multiple simultaneous TDLib sessions (one active session per app process).
 - Secret chats are deliberately not archived or manipulated.
@@ -224,7 +230,7 @@ See `TELEGRAM_INTEGRATION.md` for exact method mapping and limitations.
 
 ## Security posture
 
-- Telegram API credentials come from a local build setting, not source.
+- Telegram API credentials come from a local build setting or runtime Keychain entry, not source.
 - TDLib database encryption key and app secrets live in Keychain.
 - Backup passphrase uses PBKDF2-HMAC-SHA256 then AES-GCM; the passphrase is not stored.
 - Logs are redacted for phones, codes, emails, tokens, passwords and API hashes.

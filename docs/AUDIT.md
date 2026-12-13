@@ -53,16 +53,27 @@ authorize. The repository had the TDLib source layer, but it was not linked.
 - Removed demo conversations from the main Chats list.
 - Kept demo/visual data isolated and labeled.
 
+## Current build proof
+
+- Official TDLib v1.8.71 was built for the iOS device slice on a macOS runner.
+- The app compiled with `TDLIB_ENABLED=1`, linked `libtdjson`, and embedded
+  `Frameworks/libtdjson.dylib`.
+- `otool -L` verification passed.
+- An unsigned IPA artifact (`TGVisual-Telegram-unsigned-ipa`, 12,309,656 bytes) was
+  produced by run #15.
+- See `docs/REAL_TELEGRAM_BUILD.md`.
+
 ## Still incomplete
 
-- TDLib build/link and real authorization have not yet been verified at runtime.
+- The IPA has not been installed or authorized on a real iPhone here.
+- Real login, chats, message delivery, and session restore are not runtime-verified.
 - Real Telegram Gifts are not yet exposed read-only in the UI; the Gifts tab is
   currently the local demonstration editor. This is a known gap against the full
   Telegram feature list.
 - Stars/Premium/level changes remain display-only; no Telegram server mutation.
 - Calls are not implemented.
 - A signed IPA requires Apple signing material.
+- Sideloadly must correctly re-sign the nested TDLib dylib.
 
-Do not claim the real Telegram client is complete until the TDLib workflow succeeds,
-the app authorizes a test account, chats load, a message is sent/received, and session
-restore is verified.
+Do not claim the real Telegram client is complete until the app authorizes a test
+account, chats load, a message is sent/received, and session restore is verified.

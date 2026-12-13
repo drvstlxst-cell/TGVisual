@@ -4,6 +4,16 @@
 macOS с Xcode и iOS SDK. WSL, Visual Studio и Windows-версия Swift не заменяют
 Xcode: в них нет iOS SDK, UIKit/SwiftUI для iOS и инструментов подписи.
 
+> **Актуальный путь для реального Telegram:** используйте два workflow:
+> 1. **Build TDLib IPA** — собирает официальный TDLib v1.8.71 и загружает артефакт.
+> 2. **Build Telegram IPA with credentials** — автоматически скачивает TDLib,
+>    собирает приложение с `TDLIB_ENABLED=1` и загружает
+>    `TGVisual-Telegram-unsigned-ipa`.
+>
+> Онбординг запросит `api_id`/`api_hash` при первом запуске. Старый workflow
+> `Build unsigned IPA` создаёт **local-only** сборку без TDLib и для реального
+> Telegram не подходит. Подробности: `REAL_TELEGRAM_BUILD.md`.
+
 Есть три реальных пути.
 
 ---
