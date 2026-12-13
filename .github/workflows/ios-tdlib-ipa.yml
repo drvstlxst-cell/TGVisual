@@ -57,7 +57,29 @@ jobs:
             make install
           )
 
-          printf '#!/bin/sh\nexec /usr/bin/realpath "$@"\n' > "$BIN/grealpath"
+          cat > "$BIN/grealpath" <<'GREALPATH'
+#!/bin/sh
+if [ "$1" = "--version" ]; then
+  echo "grealpath shell shim"
+  exit 0
+fi
+status=0
+for p in "$@"; do
+  case "$p" in
+    /*) ;;
+    *) p="$PWD/$p" ;;
+  esac
+  dir=${p%/*}
+  base=${p##*/}
+  [ -z "$dir" ] && dir=/
+  if (cd "$dir" 2>/dev/null && printf '%s/%s\n' "$(pwd -P)" "$base"); then
+    :
+  else
+    status=1
+  fi
+done
+exit "$status"
+GREALPATH
           chmod +x "$BIN/grealpath"
 
           xcodebuild -version
