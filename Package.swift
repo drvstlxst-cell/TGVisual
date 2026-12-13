@@ -10,6 +10,8 @@ import PackageDescription
 
 let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 let tdlibReady = FileManager.default.fileExists(
+    atPath: packageRoot.appendingPathComponent("Vendor/tdlib/ios-arm64/libtdjson.dylib").path
+) || FileManager.default.fileExists(
     atPath: packageRoot.appendingPathComponent("Vendor/tdlib/libtdjson.xcframework").path
 )
 let telegramSwiftSettings: [SwiftSetting] = tdlibReady

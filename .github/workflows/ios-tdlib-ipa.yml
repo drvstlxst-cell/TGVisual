@@ -115,6 +115,8 @@ jobs:
           ls -la Vendor/tdlib
           find Vendor/tdlib/libtdjson.xcframework -maxdepth 3 -type f | sort
           test -f Vendor/tdlib/include/td/telegram/td_json_client.h
+          test -f Vendor/tdlib/ios-arm64/libtdjson.dylib
+          ls -lh Vendor/tdlib/ios-arm64/libtdjson.dylib
 
       - name: Upload TDLib artifact
         uses: actions/upload-artifact@v4
@@ -122,6 +124,7 @@ jobs:
           name: tdlib-1.8.71-ios-device
           path: |
             Vendor/tdlib/libtdjson.xcframework
+            Vendor/tdlib/ios-arm64
             Vendor/tdlib/include
             Vendor/tdlib/VERSION
             Vendor/tdlib/BUILD_INFO.txt

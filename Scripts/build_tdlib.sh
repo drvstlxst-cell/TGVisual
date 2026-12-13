@@ -96,6 +96,23 @@ if [[ ! -d "$TD_OUT/libtdjson.xcframework" ]]; then
   exit 7
 fi
 
+# XCFrameworks produced by the official dylib example can contain only metadata
+# when the device install directory is not copied. Preserve the raw device dylib
+# explicitly; the app links and embeds this file directly.
+DEVICE_DYLIB="$TD_SRC/example/ios/install-iOS/lib/libtdjson.dylib"
+if [[ ! -f "$DEVICE_DYLIB" ]]; then
+  DEVICE_DYLIB="$(find "$TD_SRC/example/ios" -path '*/install-iOS/lib/libtdjson.dylib' -print -quit)"
+fi
+if [[ -z "${DEVICE_DYLIB:-}" || ! -f "$DEVICE_DYLIB" ]]; then
+  echo "ERROR: device libtdjson.dylib was not produced." >&2
+  find "$TD_SRC/example/ios" -maxdepth 3 -name 'libtdjson.dylib' -print >&2 || true
+  exit 8
+fi
+mkdir -p "$TD_OUT/ios-arm64"
+cp "$DEVICE_DYLIB" "$TD_OUT/ios-arm64/libtdjson.dylib"
+install_name_tool -id @rpath/libtdjson.dylib "$TD_OUT/ios-arm64/libtdjson.dylib"
+echo "Raw device dylib: $TD_OUT/ios-arm64/libtdjson.dylib"
+
 cat <<'EOF'
 
 TDLib build completed.

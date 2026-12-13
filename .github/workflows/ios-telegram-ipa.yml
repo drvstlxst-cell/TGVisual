@@ -82,35 +82,13 @@ jobs:
           EOF
           echo "Credentials file created (values redacted)."
 
-      - name: Normalize TDLib XCFramework slice
+      - name: Validate TDLib device dylib
         run: |
           set -euo pipefail
-          XCF="Vendor/tdlib/libtdjson.xcframework"
-          if [[ ! -d "$XCF" ]]; then
-            echo "::error::libtdjson.xcframework is missing"
-            find Vendor/tdlib -maxdepth 3 -print || true
-            exit 1
-          fi
-          find "$XCF" -maxdepth 3 -type f -print | while IFS= read -r f; do
-            echo "::warning::TDLib artifact file: $f"
-          done
-          if [[ ! -d "$XCF/ios-arm64" ]]; then
-            SLICE="$(find "$XCF" -maxdepth 1 -mindepth 1 -type d -name 'ios-*' | head -n 1)"
-            if [[ -z "$SLICE" ]]; then
-              echo "::error::No iOS slice found in libtdjson.xcframework"
-              exit 1
-            fi
-            case "$(basename "$SLICE")" in
-              ios-arm64*) ;;
-              *)
-                echo "::error::No device iOS slice (found $(basename "$SLICE"))"
-                exit 1
-                ;;
-            esac
-            echo "Normalizing slice $(basename "$SLICE") as ios-arm64"
-            ln -s "$(basename "$SLICE")" "$XCF/ios-arm64"
-          fi
-          test -f "$XCF/ios-arm64/libtdjson.dylib"
+          test -f Vendor/tdlib/ios-arm64/libtdjson.dylib
+          ls -lh Vendor/tdlib/ios-arm64/libtdjson.dylib
+          file Vendor/tdlib/ios-arm64/libtdjson.dylib
+          lipo -info Vendor/tdlib/ios-arm64/libtdjson.dylib
 
       - name: Expose TDLib headers to the CTDLib module
         run: |
