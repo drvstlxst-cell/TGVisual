@@ -42,3 +42,6 @@ BuildLogs/
 # Python
 __pycache__/
 *.pyc
+
+# Generated TDLib headers copied by build_tdlib.sh / CI
+Telegram/CTDLib/td/

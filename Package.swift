@@ -18,8 +18,7 @@ let telegramSwiftSettings: [SwiftSetting] = tdlibReady
         // SwiftSetting has no headerSearchPath API on all supported toolchains.
         // These flags are only emitted after the reviewed TDLib XCFramework exists.
         .unsafeFlags([
-            "-I", packageRoot.appendingPathComponent("Telegram/CTDLib").path,
-            "-Xcc", "-I", packageRoot.appendingPathComponent("Vendor/tdlib/include").path
+            "-I", packageRoot.appendingPathComponent("Telegram/CTDLib").path
         ])
       ]
     : []

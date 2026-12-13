@@ -12,6 +12,16 @@ name: Build Telegram IPA with credentials
 # Developer certificate/provisioning profile before installation on a stock iPhone.
 
 on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/ios-telegram-ipa.yml"
+      - "Package.swift"
+      - "Telegram/**"
+      - "App/**"
+      - "Features/**"
+      - "Core/**"
+      - "Data/**"
   workflow_run:
     workflows:
       - "Build TDLib IPA"
@@ -31,13 +41,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download TDLib from the triggering run
-        uses: actions/download-artifact@v4
-        with:
-          name: tdlib-1.8.71-ios-device
-          path: Vendor/tdlib
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download latest TDLib artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          RUN_ID="${{ github.event.workflow_run.id }}"
+          if [[ -z "$RUN_ID" ]]; then
+            RUN_ID="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "ios-tdlib-ipa.yml" --limit 20 --json databaseId,conclusion --jq '[.[] | select(.conclusion == "success" or .conclusion == "failure")][0].databaseId' | head -n 1)"
+          fi
+          if [[ -z "$RUN_ID" || "$RUN_ID" == "null" ]]; then
+            echo "::error::No completed Build TDLib IPA run with an artifact was found."
+            exit 1
+          fi
+          echo "Downloading TDLib artifact from run $RUN_ID"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name tdlib-1.8.71-ios-device --dir Vendor/tdlib
 
       - name: Verify Telegram credentials are configured
         env:
@@ -63,6 +81,13 @@ jobs:
           TGVISUAL_API_HASH = ${API_HASH}
           EOF
           echo "Credentials file created (values redacted)."
+
+      - name: Expose TDLib headers to the CTDLib module
+        run: |
+          set -euo pipefail
+          mkdir -p Telegram/CTDLib
+          cp -R Vendor/tdlib/include/td Telegram/CTDLib/
+          test -f Telegram/CTDLib/td/telegram/td_json_client.h
 
       - name: Build app with TDLib
         run: |

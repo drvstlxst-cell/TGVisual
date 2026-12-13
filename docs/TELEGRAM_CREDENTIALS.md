@@ -17,33 +17,36 @@ session. TG VISUAL never contains a working credential in source.
 These credentials do **not** log you in. Login is still phone → code → optional
 two-step password through TDLib.
 
-## 2. Add GitHub Actions secrets
+## 2. Enter credentials in the app (recommended)
 
-In the repository:
+The Telegram-enabled IPA asks for `api_id` and `api_hash` on first launch when they
+were not baked into the build. They are stored in the iOS Keychain and used only to
+initialize TDLib.
+
+Optional: add repository secrets so CI bakes them into the build:
 
 **Settings → Secrets and variables → Actions → New repository secret**
-
-Create exactly:
 
 | Secret | Value |
 |---|---|
 | `TGVISUAL_API_ID` | your numeric `api_id` |
 | `TGVISUAL_API_HASH` | your `api_hash` |
 
-The workflow `.github/workflows/ios-telegram-ipa.yml` writes them into
-`Config/Local.xcconfig` only inside the macOS runner. They are not uploaded to the
-repository or printed in logs.
+Without the secrets, CI still builds a Telegram-enabled IPA; the onboarding screen
+prompts for credentials at runtime. The workflow never prints the values.
 
 ## 3. Run the real Telegram build
 
 1. The `Build TDLib IPA` workflow compiles TDLib v1.8.71 and uploads
    `tdlib-1.8.71-ios-device`.
 2. When it completes, `Build Telegram IPA with credentials` starts automatically.
-3. It injects the secrets, builds with `TDLIB_ENABLED=1`, verifies
+3. It injects the secrets if present, builds with `TDLIB_ENABLED=1`, verifies
    `Frameworks/libtdjson.dylib`, and uploads
    `TGVisual-Telegram-unsigned-ipa`.
 4. Download the artifact and re-sign with Sideloadly/AltStore or an Apple
    Developer certificate.
+5. On first launch, either the baked credentials or the onboarding prompt will
+   configure TDLib; then sign in with phone → code → optional 2FA password.
 
 The first TDLib build is long. Later app-only rebuilds do not compile TDLib again
 as long as the workflow artifact is available.
