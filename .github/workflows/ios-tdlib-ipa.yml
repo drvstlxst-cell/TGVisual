@@ -28,41 +28,37 @@ jobs:
       - name: Install TDLib build prerequisites
         run: |
           set -euo pipefail
+          exec > >(tee -a "$RUNNER_TEMP/tdlib-prereq.log") 2>&1
+          set -x
           TOOLS="$RUNNER_TEMP/tdlib-tools"
           BIN="$TOOLS/bin"
           mkdir -p "$BIN"
           export PATH="$BIN:$PATH"
 
-          if ! command -v cmake >/dev/null 2>&1; then
-            echo "Downloading CMake..."
-            curl -L --fail --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" \
-              https://github.com/Kitware/CMake/releases/download/v3.30.5/cmake-3.30.5-macos-universal.tar.gz
-            tar -xzf "$RUNNER_TEMP/cmake.tar.gz" -C "$RUNNER_TEMP"
-            CMAKE_ROOT="$(find "$RUNNER_TEMP" -maxdepth 1 -type d -name 'cmake-*' | head -n 1)"
-            test -x "$CMAKE_ROOT/CMake.app/Contents/bin/cmake"
-            echo "$CMAKE_ROOT/CMake.app/Contents/bin" >> "$GITHUB_PATH"
-            export PATH="$CMAKE_ROOT/CMake.app/Contents/bin:$PATH"
-          fi
+          echo "Downloading CMake..."
+          curl -L --fail --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" \
+            https://github.com/Kitware/CMake/releases/download/v3.30.5/cmake-3.30.5-macos-universal.tar.gz
+          tar -xzf "$RUNNER_TEMP/cmake.tar.gz" -C "$RUNNER_TEMP"
+          CMAKE_ROOT="$(find "$RUNNER_TEMP" -maxdepth 1 -type d -name 'cmake-*' | head -n 1)"
+          test -x "$CMAKE_ROOT/CMake.app/Contents/bin/cmake"
+          ln -sf "$CMAKE_ROOT/CMake.app/Contents/bin/cmake" "$BIN/cmake"
+          ln -sf "$CMAKE_ROOT/CMake.app/Contents/bin/ctest" "$BIN/ctest"
+          ln -sf "$CMAKE_ROOT/CMake.app/Contents/bin/cpack" "$BIN/cpack"
+          echo "$BIN" >> "$GITHUB_PATH"
 
-          if ! command -v gperf >/dev/null 2>&1; then
-            echo "Building gperf..."
-            curl -L --fail --retry 3 -o "$RUNNER_TEMP/gperf.tar.gz" \
-              https://ftp.gnu.org/gnu/gperf/gperf-3.1.tar.gz
-            tar -xzf "$RUNNER_TEMP/gperf.tar.gz" -C "$RUNNER_TEMP"
-            (
-              cd "$RUNNER_TEMP/gperf-3.1"
-              ./configure --prefix="$TOOLS"
-              make -j3
-              make install
-            )
-          fi
+          echo "Building gperf..."
+          curl -L --fail --retry 3 -o "$RUNNER_TEMP/gperf.tar.gz" \
+            https://ftp.gnu.org/gnu/gperf/gperf-3.1.tar.gz
+          tar -xzf "$RUNNER_TEMP/gperf.tar.gz" -C "$RUNNER_TEMP"
+          (
+            cd "$RUNNER_TEMP/gperf-3.1"
+            ./configure --prefix="$TOOLS"
+            make -j3
+            make install
+          )
 
-          # The official TDLib helper expects GNU realpath from coreutils. A tiny
-          # shim over the system realpath avoids a Homebrew install on CI.
           printf '#!/bin/sh\nexec /usr/bin/realpath "$@"\n' > "$BIN/grealpath"
           chmod +x "$BIN/grealpath"
-          echo "$BIN" >> "$GITHUB_PATH"
-          export PATH="$BIN:$PATH"
 
           xcodebuild -version
           cmake --version
@@ -102,6 +98,7 @@ jobs:
         with:
           name: tdlib-build-log
           path: |
+            ${{ runner.temp }}/tdlib-prereq.log
             ${{ runner.temp }}/tdlib-build.log
             BuildLogs/build_tdlib.log
           if-no-files-found: warn
