@@ -107,6 +107,20 @@ struct SettingsView: View {
                 symbol: "antenna.radiowaves.left.and.right",
                 tint: session.connection == .ready ? themeManager.theme.success : themeManager.theme.textSecondary
             )
+
+            if TDLibBuildInfo.isLinked {
+                NavigationLink {
+                    TelegramAPISetupView(coordinator: coordinator)
+                } label: {
+                    settingsRow(
+                        "Telegram API credentials",
+                        detail: coordinator.container.hasTelegramCredentials ? "Configured" : "Required for real login",
+                        symbol: "key.fill",
+                        tint: themeManager.theme.accent
+                    )
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
