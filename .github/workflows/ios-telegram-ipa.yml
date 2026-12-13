@@ -22,6 +22,7 @@ on:
       - "Features/**"
       - "Core/**"
       - "TGVisual.xcodeproj/**"
+      - "Config/**"
       - "Data/**"
   workflow_run:
     workflows:
