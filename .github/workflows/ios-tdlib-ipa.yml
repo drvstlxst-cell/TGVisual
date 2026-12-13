@@ -26,35 +26,48 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install TDLib build prerequisites
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
-          HOMEBREW_NO_ENV_HINTS: "1"
         run: |
           set -euo pipefail
-          missing=()
-          for tool in cmake gperf grealpath; do
-            if command -v "$tool" >/dev/null 2>&1; then
-              echo "found: $tool -> $(command -v "$tool")"
-            else
-              missing+=("$tool")
-            fi
-          done
-          if (( ${#missing[@]} > 0 )); then
-            packages=()
-            for tool in "${missing[@]}"; do
-              case "$tool" in
-                cmake) packages+=(cmake) ;;
-                gperf) packages+=(gperf) ;;
-                grealpath) packages+=(coreutils) ;;
-              esac
-            done
-            echo "Installing: ${packages[*]}"
-            brew install "${packages[@]}"
+          TOOLS="$RUNNER_TEMP/tdlib-tools"
+          BIN="$TOOLS/bin"
+          mkdir -p "$BIN"
+          export PATH="$BIN:$PATH"
+
+          if ! command -v cmake >/dev/null 2>&1; then
+            echo "Downloading CMake..."
+            curl -L --fail --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" \
+              https://github.com/Kitware/CMake/releases/download/v3.30.5/cmake-3.30.5-macos-universal.tar.gz
+            tar -xzf "$RUNNER_TEMP/cmake.tar.gz" -C "$RUNNER_TEMP"
+            CMAKE_ROOT="$(find "$RUNNER_TEMP" -maxdepth 1 -type d -name 'cmake-*' | head -n 1)"
+            test -x "$CMAKE_ROOT/CMake.app/Contents/bin/cmake"
+            echo "$CMAKE_ROOT/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+            export PATH="$CMAKE_ROOT/CMake.app/Contents/bin:$PATH"
           fi
+
+          if ! command -v gperf >/dev/null 2>&1; then
+            echo "Building gperf..."
+            curl -L --fail --retry 3 -o "$RUNNER_TEMP/gperf.tar.gz" \
+              https://ftp.gnu.org/gnu/gperf/gperf-3.1.tar.gz
+            tar -xzf "$RUNNER_TEMP/gperf.tar.gz" -C "$RUNNER_TEMP"
+            (
+              cd "$RUNNER_TEMP/gperf-3.1"
+              ./configure --prefix="$TOOLS"
+              make -j3
+              make install
+            )
+          fi
+
+          # The official TDLib helper expects GNU realpath from coreutils. A tiny
+          # shim over the system realpath avoids a Homebrew install on CI.
+          printf '#!/bin/sh\nexec /usr/bin/realpath "$@"\n' > "$BIN/grealpath"
+          chmod +x "$BIN/grealpath"
+          echo "$BIN" >> "$GITHUB_PATH"
+          export PATH="$BIN:$PATH"
+
           xcodebuild -version
           cmake --version
           gperf --version
+          grealpath --version | head -n 1
 
       - name: Build TDLib for iOS device
         run: |
