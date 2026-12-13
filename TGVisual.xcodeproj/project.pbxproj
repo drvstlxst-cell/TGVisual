@@ -275,7 +275,7 @@
 			outputPaths = ();
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nif [ \"${TDLIB_ENABLED:-0}\" != \"1\" ]; then\n  exit 0\nfi\nSRC=\"${SRCROOT}/Vendor/tdlib/libtdjson.xcframework/ios-arm64/libtdjson.dylib\"\nif [ ! -f \"$SRC\" ]; then\n  echo \"error: TDLib dylib is missing at $SRC\"\n  exit 1\nfi\nDEST=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}\"\nmkdir -p \"$DEST\"\ncp -f \"$SRC\" \"$DEST/libtdjson.dylib\"\nif [ -n \"${EXPANDED_CODE_SIGN_IDENTITY:-}\" ] && [ \"${CODE_SIGNING_ALLOWED:-YES}\" != \"NO\" ]; then\n  /usr/bin/codesign --force --sign \"$EXPANDED_CODE_SIGN_IDENTITY\" --timestamp=none \"$DEST/libtdjson.dylib\"\nfi\n";
+			shellScript = "set -e\nif [ \"${TDLIB_ENABLED:-0}\" != \"1\" ]; then\n  exit 0\nfi\nSRC=\"${SRCROOT}/Vendor/tdlib/ios-arm64/libtdjson.dylib\"\nif [ ! -f \"$SRC\" ]; then\n  echo \"error: TDLib dylib is missing at $SRC\"\n  exit 1\nfi\nDEST=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}\"\nmkdir -p \"$DEST\"\ncp -f \"$SRC\" \"$DEST/libtdjson.dylib\"\nif [ -n \"${EXPANDED_CODE_SIGN_IDENTITY:-}\" ] && [ \"${CODE_SIGNING_ALLOWED:-YES}\" != \"NO\" ]; then\n  /usr/bin/codesign --force --sign \"$EXPANDED_CODE_SIGN_IDENTITY\" --timestamp=none \"$DEST/libtdjson.dylib\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
