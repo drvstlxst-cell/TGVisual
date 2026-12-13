@@ -26,8 +26,32 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install TDLib build prerequisites
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+          HOMEBREW_NO_ENV_HINTS: "1"
         run: |
-          brew install cmake gperf coreutils
+          set -euo pipefail
+          missing=()
+          for tool in cmake gperf grealpath; do
+            if command -v "$tool" >/dev/null 2>&1; then
+              echo "found: $tool -> $(command -v "$tool")"
+            else
+              missing+=("$tool")
+            fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            packages=()
+            for tool in "${missing[@]}"; do
+              case "$tool" in
+                cmake) packages+=(cmake) ;;
+                gperf) packages+=(gperf) ;;
+                grealpath) packages+=(coreutils) ;;
+              esac
+            done
+            echo "Installing: ${packages[*]}"
+            brew install "${packages[@]}"
+          fi
           xcodebuild -version
           cmake --version
           gperf --version
