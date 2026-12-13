@@ -99,6 +99,7 @@ public struct KeychainManager: Sendable {
 
 public enum KeychainKey {
     public static let localDatabaseKey = "local.database.key.v1"
+    public static let telegramAPIIDOverride = "telegram.api.id.override"
     public static let telegramAPIHashOverride = "telegram.api.hash.override"
     public static let telegramDatabaseEncryptionKey = "telegram.database.key.v1"
     public static let appLockEnabled = "app.lock.enabled"

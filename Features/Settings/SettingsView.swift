@@ -280,7 +280,7 @@ struct DiagnosticsView: View {
                         TGInfoRow("Local accounts", value: "\(accountCount)", monospaced: true)
                         TGInfoRow("Archived messages", value: "\(archiveCount)", monospaced: true)
                         TGInfoRow("TDLib linked", value: TDLibBuildInfo.isLinked ? "Yes" : "No")
-                        TGInfoRow("Telegram configured", value: coordinator.container.config.isTelegramConfigured ? "Yes" : "No")
+                        TGInfoRow("Telegram configured", value: coordinator.container.hasTelegramCredentials ? "Yes" : "No")
                         TGInfoRow("Authorization", value: coordinator.session.state.shortLabel)
                         TGInfoRow("Connection", value: coordinator.session.connection.label)
                     }

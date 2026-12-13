@@ -41,6 +41,10 @@ public final class DependencyContainer: ObservableObject {
 
     public private(set) var activeAccount: Account
 
+    public var hasTelegramCredentials: Bool {
+        (try? TelegramAPICredentials(config: config, keychain: keychain)) != nil
+    }
+
     public init(config: AppConfig = .current) throws {
         self.config = config
         let path = try DatabaseLocation.applicationSupport(filename: config.databaseFilename)

@@ -4,6 +4,7 @@ import TGVisualConfig
 import TGVisualCore
 import TGVisualData
 import TGVisualEngine
+import TGVisualSecurity
 import TGVisualTelegram
 
 @MainActor
@@ -61,7 +62,7 @@ public final class AppCoordinator: ObservableObject {
             appState.showOnboarding()
         } else if localMode {
             appState.showLocalMode(reason: "Local mode is active. Telegram is not connected.")
-        } else if TDLibBuildInfo.isLinked && container.config.isTelegramConfigured {
+        } else if TDLibBuildInfo.isLinked && container.hasTelegramCredentials {
             await startTelegram()
         } else {
             appState.showLocalMode(
@@ -75,11 +76,23 @@ public final class AppCoordinator: ObservableObject {
 
     public func completeOnboarding() {
         markOnboardingComplete()
-        if container.config.isTelegramConfigured {
+        if container.hasTelegramCredentials {
             Task { await startTelegram() }
         } else {
             enterLocalMode(reason: "Telegram API credentials are not configured. Visual Studio and Demo Studio remain available.")
         }
+    }
+
+    public func saveTelegramAPICredentials(apiID: String, apiHash: String) throws {
+        let trimmedID = apiID.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedHash = apiHash.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let numericID = Int(trimmedID), numericID > 0 else {
+            throw AppError.configuration("Telegram api_id must be a positive number.")
+        }
+        let credentials = try TelegramAPICredentials(apiID: numericID, apiHash: trimmedHash)
+        try container.keychain.setString(String(credentials.apiID), for: KeychainKey.telegramAPIIDOverride)
+        try container.keychain.setString(credentials.apiHash, for: KeychainKey.telegramAPIHashOverride)
+        configurationError = nil
     }
 
     public func enterLocalMode(reason: String? = nil) {

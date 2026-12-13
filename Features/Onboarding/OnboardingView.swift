@@ -8,6 +8,9 @@ struct OnboardingView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var themeManager: ThemeManager
     @State private var isStarting = false
+    @State private var apiID = ""
+    @State private var apiHash = ""
+    @State private var credentialError: String?
 
     var body: some View {
         ZStack {
@@ -34,6 +37,34 @@ struct OnboardingView: View {
                         feature(symbol: "archivebox", title: "Private archive", detail: "Save only messages Telegram allows you to save.")
                     }
 
+                    if TDLibBuildInfo.isLinked && !coordinator.container.hasTelegramCredentials {
+                        VStack(alignment: .leading, spacing: TGSpace.sm) {
+                            Text("Telegram application credentials")
+                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                .foregroundStyle(themeManager.theme.textPrimary)
+                            Text("Create an application at my.telegram.org/apps. These values identify this client build, not your Telegram account. They are stored in Keychain.")
+                                .font(.system(size: 12, design: .rounded))
+                                .foregroundStyle(themeManager.theme.textSecondary)
+                            TextField("api_id", text: $apiID)
+                                .keyboardType(.numberPad)
+                                .modifier(TGFieldChrome())
+                            SecureField("api_hash", text: $apiHash)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .modifier(TGFieldChrome())
+                            if let credentialError {
+                                Text(credentialError)
+                                    .font(.caption)
+                                    .foregroundStyle(themeManager.theme.danger)
+                            }
+                        }
+                        .padding(TGSpace.sm)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(themeManager.theme.card)
+                        )
+                    }
+
                     VStack(spacing: TGSpace.sm) {
                         TGButton(
                             isStarting ? "Connecting…" : "Connect Telegram",
@@ -41,6 +72,16 @@ struct OnboardingView: View {
                             isLoading: isStarting
                         ) {
                             isStarting = true
+                            credentialError = nil
+                            if !coordinator.container.hasTelegramCredentials {
+                                do {
+                                    try coordinator.saveTelegramAPICredentials(apiID: apiID, apiHash: apiHash)
+                                } catch {
+                                    credentialError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                                    isStarting = false
+                                    return
+                                }
+                            }
                             Task {
                                 await coordinator.startTelegram()
                                 isStarting = false
@@ -55,9 +96,9 @@ struct OnboardingView: View {
                     if !TDLibBuildInfo.isLinked {
                         TGDisclosureBanner(TDLibBuildInfo.statusMessage, symbol: "wrench.and.screwdriver.fill")
                     }
-                    if !coordinator.container.config.isTelegramConfigured {
+                    if !coordinator.container.hasTelegramCredentials {
                         TGDisclosureBanner(
-                            "Telegram API credentials are not configured. Add TGVisualAPIID and TGVisualAPIHash through Config/Local.xcconfig. Local studio remains available.",
+                            "Telegram API credentials are not configured. Enter them above, or add TGVisualAPIID and TGVisualAPIHash through Config/Local.xcconfig. Local studio remains available.",
                             symbol: "key.fill"
                         )
                     }

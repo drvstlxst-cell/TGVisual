@@ -36,13 +36,15 @@ public struct TelegramAPICredentials: Sendable {
     }
 
     public init(config: AppConfig, keychain: KeychainManager) throws {
-        let override = try keychain.string(for: KeychainKey.telegramAPIHashOverride)
-        guard let apiID = config.telegramAPIID, apiID > 0 else {
-            throw AppError.configuration("TGVisualAPIID is not configured.")
+        let idOverride = try keychain.string(for: KeychainKey.telegramAPIIDOverride)
+        let hashOverride = try keychain.string(for: KeychainKey.telegramAPIHashOverride)
+        let overrideID = idOverride?.nilIfBlank.flatMap(Int.init)
+        guard let apiID = overrideID ?? config.telegramAPIID, apiID > 0 else {
+            throw AppError.configuration("Telegram api_id is not configured.")
         }
-        let hash = override?.nilIfBlank ?? config.telegramAPIHash
+        let hash = hashOverride?.nilIfBlank ?? config.telegramAPIHash
         guard let hash, !hash.isEmpty else {
-            throw AppError.configuration("TGVisualAPIHash is not configured.")
+            throw AppError.configuration("Telegram api_hash is not configured.")
         }
         try self.init(apiID: apiID, apiHash: hash)
     }
