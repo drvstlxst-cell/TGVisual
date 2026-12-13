@@ -45,11 +45,6 @@ jobs:
           API_HASH: ${{ secrets.TGVISUAL_API_HASH }}
         run: |
           set -euo pipefail
-          if [[ -z "${API_ID:-}" || -z "${API_HASH:-}" ]]; then
-            echo "::error::TGVISUAL_API_ID / TGVISUAL_API_HASH repository secrets are missing."
-            echo "Create an application at https://my.telegram.org/apps and add both secrets."
-            exit 1
-          fi
           if [[ ! -f Vendor/tdlib/include/td/telegram/td_json_client.h ]]; then
             echo "::error::TDLib headers are missing from the artifact."
             exit 1
@@ -57,6 +52,11 @@ jobs:
           if [[ ! -d Vendor/tdlib/libtdjson.xcframework ]]; then
             echo "::error::TDLib XCFramework is missing from the artifact."
             exit 1
+          fi
+          if [[ -z "${API_ID:-}" || -z "${API_HASH:-}" ]]; then
+            echo "::warning::TGVISUAL_API_ID / TGVISUAL_API_HASH secrets are absent."
+            echo "The app will ask for Telegram API credentials on first launch and store them in Keychain."
+            exit 0
           fi
           cat > Config/Local.xcconfig <<EOF
           TGVISUAL_API_ID = ${API_ID}
