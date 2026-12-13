@@ -88,6 +88,10 @@ jobs:
           mkdir -p Telegram/CTDLib
           cp -R Vendor/tdlib/include/td Telegram/CTDLib/
           test -f Telegram/CTDLib/td/telegram/td_json_client.h
+          echo "--- TDLib artifact contents ---"
+          find Vendor/tdlib -maxdepth 4 -type f -exec ls -lh {} \;
+          ls -lh Vendor/tdlib/libtdjson.xcframework/*/libtdjson.dylib || true
+          file Vendor/tdlib/libtdjson.xcframework/*/libtdjson.dylib || true
 
       - name: Build app with TDLib
         run: |
@@ -108,7 +112,7 @@ jobs:
           set -e
           if [[ $status -ne 0 ]]; then
             echo "### xcodebuild failed with exit code $status" >> "$GITHUB_STEP_SUMMARY"
-            grep -E "error:|xcodebuild: error|The project|Unable to|does not contain|Could not resolve|No such|Undefined symbol" "$RUNNER_TEMP/telegram-app.log" | tail -n 40 | while IFS= read -r line; do
+            grep -E "error:|xcodebuild: error|The project|Unable to|does not contain|Could not resolve|No such|Undefined symbol|ld:|library not found|framework not found|symbol|clang:" "$RUNNER_TEMP/telegram-app.log" | tail -n 60 | while IFS= read -r line; do
               echo "::error::$line"
             done
             tail -n 100 "$RUNNER_TEMP/telegram-app.log" >> "$GITHUB_STEP_SUMMARY"
