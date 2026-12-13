@@ -65,6 +65,19 @@ jobs:
           gperf --version
           grealpath --version | head -n 1
 
+      - name: Show prerequisites failure
+        if: failure()
+        run: |
+          set +e
+          if [ -f "$RUNNER_TEMP/tdlib-prereq.log" ]; then
+            tail -n 100 "$RUNNER_TEMP/tdlib-prereq.log"
+            grep -E "error|Error|not found|Permission|denied|No such|line [0-9]+:" "$RUNNER_TEMP/tdlib-prereq.log" | tail -n 20 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          else
+            echo "::error::prerequisite log missing"
+          fi
+
       - name: Build TDLib for iOS device
         run: |
           set -o pipefail
