@@ -8,6 +8,24 @@ public actor TelegramMessageRepository {
         self.rpc = rpc
     }
 
+
+    private static func sendOptions() -> TDLibValue {
+        .object([
+            "@type": .string("messageSendOptions"),
+            "suggested_post_info": .null,
+            "disable_notification": .bool(false),
+            "from_background": .bool(false),
+            "protect_content": .bool(false),
+            "allow_paid_broadcast": .bool(false),
+            "paid_message_star_count": .integer(0),
+            "update_order_of_installed_sticker_sets": .bool(false),
+            "scheduling_state": .null,
+            "effect_id": .integer(0),
+            "sending_id": .integer(0),
+            "only_preview": .bool(false)
+        ])
+    }
+
     public func history(chatID: Int64, limit: Int = 50, fromMessageID: Int64 = 0, isSecretChat: Bool = false) async throws -> [TelegramMessage] {
         let response = try await rpc.request("getChatHistory", [
             "chat_id": .integer(chatID),
@@ -43,20 +61,7 @@ public actor TelegramMessageRepository {
                 "checklist_task_id": .integer(0),
                 "poll_option_id": .string("")
             ]) } ?? .null,
-            "options": .object([
-                "@type": .string("messageSendOptions"),
-                "suggested_post_info": .null,
-                "disable_notification": .bool(false),
-                "from_background": .bool(false),
-                "protect_content": .bool(false),
-                "allow_paid_broadcast": .bool(false),
-                "paid_message_star_count": .integer(0),
-                "update_order_of_installed_sticker_sets": .bool(false),
-                "scheduling_state": .null,
-                "effect_id": .integer(0),
-                "sending_id": .integer(0),
-                "only_preview": .bool(false)
-            ]),
+            "options": Self.sendOptions(),
             "reply_markup": .null,
             "input_message_content": .object([
                 "@type": .string("inputMessageText"),
@@ -131,7 +136,7 @@ public actor TelegramMessageRepository {
                 "@type": .string("messageTopicThread"),
                 "message_thread_id": .integer(0)
             ]),
-            "options": .object(["@type": .string("messageSendOptions")]),
+            "options": Self.sendOptions(),
             "send_copy": .bool(false),
             "remove_caption": .bool(false)
         ])
