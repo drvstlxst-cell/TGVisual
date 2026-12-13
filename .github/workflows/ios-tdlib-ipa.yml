@@ -72,7 +72,11 @@ jobs:
       - name: Build TDLib for iOS device
         run: |
           set -o pipefail
-          TD_IOS_DEVICE_ONLY=1 TD_REF=v1.8.71 bash Scripts/build_tdlib.sh 2>&1 | tee "$RUNNER_TEMP/tdlib-build.log"
+          chmod +x Scripts/*.sh
+          ls -l Scripts
+          file Scripts/build_tdlib.sh
+          head -n 3 Scripts/build_tdlib.sh
+          TD_IOS_DEVICE_ONLY=1 TD_REF=v1.8.71 bash -x Scripts/build_tdlib.sh 2>&1 | tee "$RUNNER_TEMP/tdlib-build.log"
 
       - name: Verify TDLib output
         run: |
@@ -97,7 +101,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tdlib-build-log
-          path: ${{ runner.temp }}/tdlib-build.log
+          path: |
+            ${{ runner.temp }}/tdlib-build.log
+            BuildLogs/build_tdlib.log
           if-no-files-found: warn
 
   build-ipa:
